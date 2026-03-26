@@ -3,695 +3,880 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FinSathi — Financial Companion</title>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600&display=swap" rel="stylesheet">
+<title>FinSathi — Financial Dashboard & AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Baloo+2:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0f1923;
-    --surface: #16232f;
-    --surface2: #1d2f3f;
-    --border: #2a3f52;
-    --accent: #00c896;
+    --bg: #0b1120;
+    --surface: rgba(30, 41, 59, 0.7);
+    --surface2: rgba(51, 65, 85, 0.6);
+    --border: rgba(255, 255, 255, 0.1);
+    --accent: #10b981;
+    --accent-glow: rgba(16, 185, 129, 0.4);
     --accent2: #0ea5e9;
     --warn: #f59e0b;
     --danger: #ef4444;
-    --text: #e8f4f0;
-    --muted: #7fa8c0;
-    --font: 'Baloo 2', sans-serif;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --font: 'Outfit', 'Baloo 2', 'Noto Sans Tamil', sans-serif;
   }
   * { margin:0; padding:0; box-sizing:border-box; }
-  body { background:var(--bg); color:var(--text); font-family:var(--font); min-height:100vh; }
+  body { background: radial-gradient(circle at top left, #1e293b 0%, var(--bg) 100%); color:var(--text); font-family:var(--font); min-height:100vh; display: flex; flex-direction: column; overflow-x: hidden; }
 
   /* ── Header ── */
   .header {
-    background: linear-gradient(135deg, #0d2137 0%, #0f2d1f 100%);
-    padding: 14px 20px;
+    background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    padding: 16px 24px;
     display: flex; align-items: center; justify-content: space-between;
     border-bottom: 1px solid var(--border);
     position: sticky; top:0; z-index:100;
   }
-  .logo { display:flex; align-items:center; gap:10px; }
-  .logo-icon { width:38px; height:38px; background:var(--accent); border-radius:10px;
-    display:flex; align-items:center; justify-content:center; font-size:20px; }
-  .logo-text { font-size:20px; font-weight:700; color:var(--accent); letter-spacing:-0.5px; }
-  .logo-sub { font-size:11px; color:var(--muted); font-weight:400; }
+  .logo { display:flex; align-items:center; gap:12px; }
+  .logo-icon { width:42px; height:42px; background: linear-gradient(135deg, var(--accent) 0%, #059669 100%); border-radius:12px;
+    display:flex; align-items:center; justify-content:center; font-size:22px; box-shadow: 0 4px 16px var(--accent-glow); }
+  .logo-text { font-size:24px; font-weight:700; background: linear-gradient(to right, #10b981, #34d399); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; letter-spacing:-0.5px; }
 
   .lang-select {
-    background:var(--surface2); border:1px solid var(--border);
-    color:var(--text); padding:6px 12px; border-radius:20px;
-    font-family:var(--font); font-size:13px; cursor:pointer; outline:none;
+    background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border);
+    color:var(--text); padding:8px 14px; border-radius:12px;
+    font-family:var(--font); font-size:14px; font-weight:500; cursor:pointer; outline:none; transition: border-color 0.2s;
   }
+  .lang-select:hover { border-color: rgba(255,255,255,0.2); }
 
-  /* ── Layout ── */
-  .container { display:grid; grid-template-columns:260px 1fr; height:calc(100vh - 65px); }
-
-  /* ── Sidebar ── */
-  .sidebar {
-    background:var(--surface); border-right:1px solid var(--border);
-    display:flex; flex-direction:column; overflow-y:auto;
+  /* ── Navigation Tabs ── */
+  .tabs {
+    display: flex; background: rgba(15, 23, 42, 0.5); border-bottom: 1px solid var(--border);
+    padding: 8px 12px; gap: 8px; justify-content: center; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   }
-  .sidebar-section { padding:16px; border-bottom:1px solid var(--border); }
-  .sidebar-label { font-size:10px; color:var(--muted); text-transform:uppercase;
-    letter-spacing:1px; margin-bottom:10px; font-weight:600; }
-
-  .agent-btn {
-    width:100%; background:transparent; border:1px solid transparent;
-    color:var(--text); padding:10px 12px; border-radius:10px;
-    font-family:var(--font); font-size:13px; font-weight:500;
-    cursor:pointer; display:flex; align-items:center; gap:10px;
-    transition:all 0.2s; margin-bottom:4px; text-align:left;
+  .tab-btn {
+    flex: 1; max-width: 250px; padding: 12px 20px; font-size: 16px; font-weight: 600; font-family: var(--font);
+    background: transparent; border: none; color: var(--muted); cursor: pointer; transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 12px;
   }
-  .agent-btn:hover { background:var(--surface2); border-color:var(--border); }
-  .agent-btn.active { background:rgba(0,200,150,0.12); border-color:var(--accent); color:var(--accent); }
-  .agent-icon { width:30px; height:30px; border-radius:8px;
-    display:flex; align-items:center; justify-content:center; font-size:15px; flex-shrink:0; }
+  .tab-btn.active { background: rgba(16, 185, 129, 0.15); color: var(--accent); box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.3); }
+  .tab-btn:hover:not(.active) { background: rgba(255, 255, 255, 0.05); color: var(--text); }
 
-  /* Dashboard mini cards */
-  .dash-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .dash-card {
-    background:var(--surface2); border:1px solid var(--border);
-    border-radius:10px; padding:10px;
-  }
-  .dash-val { font-size:16px; font-weight:700; color:var(--accent); }
-  .dash-lbl { font-size:10px; color:var(--muted); margin-top:2px; }
+  /* ── Content Areas ── */
+  .content { flex: 1; overflow-y: auto; position: relative; padding-bottom: 40px; }
+  .view-section { display: none; padding: 24px; max-width: 900px; margin: 0 auto; width: 100%; animation: fadeZoom 0.3s ease; }
+  .view-section.active { display: block; }
+  @keyframes fadeZoom { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
 
-  .alert-badge {
-    background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.3);
-    border-radius:10px; padding:8px 10px; font-size:12px; color:#fca5a5;
-    display:flex; align-items:center; gap:6px; margin-top:8px;
+  /* ── Dashboard Cards ── */
+  .dash-grid { display: grid; grid-template-columns: 1fr; gap: 24px; }
+  @media(min-width: 768px) { .dash-grid { grid-template-columns: 1fr 1fr; } }
+  
+  .card {
+    background: var(--surface); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border); border-radius: 20px;
+    padding: 24px; position: relative; overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15); transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s, border-color 0.2s;
   }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 14px 40px rgba(0,0,0,0.3); border-color: rgba(255,255,255,0.2); }
+  .card::before { content: ''; position: absolute; top: 0; left: 0; width: 6px; height: 100%; }
+  
+  .card.cashflow::before { background: var(--accent); }
+  .card.riskguard::before { background: var(--danger); }
+  .card.product::before { background: var(--accent2); }
+  .card.education::before { background: var(--warn); }
 
-  .tip-box {
-    background:rgba(0,200,150,0.08); border:1px solid rgba(0,200,150,0.2);
-    border-radius:10px; padding:10px; font-size:12px; color:var(--accent);
-    margin-top:8px; line-height:1.5;
+  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .card-title { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+  
+  .audio-btn {
+    background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); border-radius: 50%;
+    width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; cursor: pointer; transition: 0.2s; color: var(--text); flex-shrink: 0;
   }
+  .audio-btn:hover { background: var(--accent); border-color: var(--accent); transform: scale(1.1); box-shadow: 0 4px 15px var(--accent-glow); }
 
-  /* ── Chat Area ── */
-  .chat-area { display:flex; flex-direction:column; background:var(--bg); }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 15px; }
+  .stat-box { background: rgba(0,0,0,0.2); padding: 16px; border-radius: 14px; text-align: center; border: 1px solid rgba(255,255,255,0.03); transition: background 0.2s; }
+  .stat-box:hover { background: rgba(0,0,0,0.3); }
+  .stat-val { font-size: 26px; font-weight: 700; color: var(--text); letter-spacing: -0.5px; }
+  .stat-lbl { font-size: 13px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
 
-  .chat-header {
-    padding:14px 20px; border-bottom:1px solid var(--border);
-    background:var(--surface);
-    display:flex; align-items:center; gap:12px;
+  .highlight-badge {
+    display: inline-block; padding: 6px 14px; border-radius: 10px; font-size: 13px; font-weight: 700;
   }
-  .agent-status { display:flex; align-items:center; gap:6px; }
-  .status-dot { width:8px; height:8px; border-radius:50%; background:var(--accent);
-    animation:pulse 2s infinite; }
-  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .badge-safe { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); }
+  .badge-danger { background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); }
+  .badge-neutral { background: rgba(14, 165, 233, 0.15); color: #0ea5e9; border: 1px solid rgba(14, 165, 233, 0.3); }
 
-  /* SMS Quick Paste */
-  .sms-bar {
-    padding:10px 20px; border-bottom:1px solid var(--border);
-    background:var(--surface); display:flex; align-items:center; gap:8px; flex-wrap:wrap;
-  }
-  .sms-label { font-size:11px; color:var(--muted); white-space:nowrap; }
-  .sms-chip {
-    background:var(--surface2); border:1px solid var(--border);
-    border-radius:20px; padding:4px 10px; font-size:11px; color:var(--text);
-    cursor:pointer; transition:all 0.2s; white-space:nowrap; max-width:200px;
-    overflow:hidden; text-overflow:ellipsis;
-  }
-  .sms-chip:hover { border-color:var(--accent2); color:var(--accent2); }
+  .list-item { background: rgba(0,0,0,0.2); padding: 14px 16px; border-radius: 12px; margin-bottom: 10px; font-size: 14px; border: 1px solid rgba(255,255,255,0.03); transition: 0.2s; }
+  .list-item:hover { background: rgba(0,0,0,0.3); border-color: rgba(255,255,255,0.1); transform: translateX(4px); }
+  .list-title { font-weight: 700; color: var(--text); margin-bottom: 4px; font-size:15px; }
+  .list-desc { color: var(--muted); font-size: 13px; line-height: 1.4; }
 
-  /* Messages */
-  .messages { flex:1; overflow-y:auto; padding:20px; display:flex; flex-direction:column; gap:14px; }
-  .messages::-webkit-scrollbar { width:4px; }
-  .messages::-webkit-scrollbar-track { background:transparent; }
-  .messages::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+  .text-block { font-size: 15px; line-height: 1.7; color: rgba(255,255,255,0.85); font-weight:500; }
 
-  .msg { display:flex; gap:10px; animation:slideIn 0.25s ease; max-width:85%; }
-  @keyframes slideIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
-  .msg.user { align-self:flex-end; flex-direction:row-reverse; }
+  /* ── Chat ── */
+  .chat-container { display: flex; flex-direction: column; height: calc(100vh - 120px); background: rgba(15, 23, 42, 0.4); border-radius: 20px; border: 1px solid var(--border); overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
+  .messages { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 16px; scroll-behavior: smooth; }
+  .msg { display: flex; gap: 12px; animation: slideIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); max-width: 85%; }
+  @keyframes slideIn { from{opacity:0;transform:translateY(15px) scale(0.95)} to{opacity:1;transform:translateY(0) scale(1)} }
+  .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+  .msg-avatar { width: 36px; height: 36px; border-radius: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 18px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+  .bot-avatar { background: linear-gradient(135deg, var(--accent) 0%, #059669 100%); }
+  .user-avatar { background: linear-gradient(135deg, var(--accent2) 0%, #2563eb 100%); }
+  .msg-bubble { padding: 12px 18px; border-radius: 18px; font-size: 15px; line-height: 1.6; max-width: 100%; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+  .bot .msg-bubble { background: var(--surface); border: 1px solid var(--border); border-top-left-radius: 4px; color: rgba(255,255,255,0.9); }
+  .user .msg-bubble { background: rgba(14, 165, 233, 0.15); border: 1px solid rgba(14, 165, 233, 0.3); border-top-right-radius: 4px; color: #e0f2fe; }
+  .input-area { padding: 16px 20px; border-top: 1px solid var(--border); background: rgba(15, 23, 42, 0.8); display: flex; gap: 12px; align-items: flex-end; backdrop-filter: blur(10px); }
+  .input-wrap { flex: 1; background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-radius: 16px; padding: 12px 16px; transition: border-color 0.2s; }
+  .input-wrap:focus-within { border-color: rgba(255,255,255,0.2); }
+  #msg-input { width: 100%; background: transparent; border: none; outline: none; color: var(--text); font-family: var(--font); font-size: 15px; resize: none; min-height: 24px; max-height: 120px; }
+  .send-btn { width: 48px; height: 48px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); border: none; border-radius: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; transition: 0.2s; box-shadow: 0 4px 15px rgba(16,185,129,0.3); }
+  .send-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(16,185,129,0.4); }
+  .mic-btn { width: 48px; height: 48px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; color: var(--text); transition: 0.2s; }
+  .mic-btn:hover { border-color: var(--accent); background: rgba(16, 185, 129, 0.1); }
+  .mic-btn.recording { background: rgba(239, 68, 68, 0.2); border-color: #ef4444; color: #ef4444; animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0% { opacity: 1; box-shadow: 0 0 0 0 rgba(239,68,68,0.4); } 70% { opacity: 0.5; box-shadow: 0 0 0 10px rgba(239,68,68,0); } 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(239,68,68,0); } }
 
-  .msg-avatar {
-    width:32px; height:32px; border-radius:10px; flex-shrink:0;
-    display:flex; align-items:center; justify-content:center; font-size:15px;
+  /* ── AI Guide Tour ── */
+  .tour-overlay {
+    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+    background: rgba(4, 8, 15, 0.6); 
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 999; display: none;
+    pointer-events: none;
+    transition: all 0.4s ease;
   }
-  .bot-avatar { background:rgba(0,200,150,0.15); }
-  .user-avatar { background:rgba(14,165,233,0.15); }
+  .login-tour-overlay {
+    position: fixed; inset: 0; width: 100vw; height: 100vh;
+    background: rgba(4, 8, 15, 0.6);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 2500; display: none;
+    pointer-events: none;
+    transition: all 0.4s ease;
+  }
+  .tour-highlight {
+    position: relative !important;
+    z-index: 1000 !important;
+    box-shadow: 0 0 0 4px var(--accent), 0 0 25px var(--accent-glow) !important;
+    background: var(--surface) !important;
+    border-radius: 16px;
+    animation: tourPulse 1.5s infinite alternate;
+    pointer-events: auto;
+  }
+  .tour-parent-highlight { z-index: 1001 !important; }
+  @keyframes tourPulse { from{box-shadow: 0 0 0 2px var(--accent);} to{box-shadow: 0 0 0 6px var(--accent), 0 0 25px var(--accent-glow);} }
+  
+  .tour-popup {
+    position: fixed; z-index: 1001; 
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0) 0%, rgba(15, 23, 42, 0.95) 40%, #020617 100%);
+    border: none; border-top: 1px solid rgba(255,255,255,0.1);
+    padding: 40px 24px 34px; width: 100vw; max-width: none;
+    bottom: 0; left: 0; top: auto; transform: none;
+    color: var(--text); display: none; box-shadow: 0 -10px 40px rgba(0,0,0,0.5);
+  }
+  .tour-popup h3 { color: var(--accent); margin-bottom: 10px; font-size: 24px; display:flex; align-items:center; gap:10px; font-weight:700; text-shadow: 0 2px 10px rgba(0,0,0,0.8); }
+  .tour-popup p { font-size: 19px; margin-bottom: 5px; color: #fff; line-height: 1.6; font-weight:500; text-shadow: 0 2px 10px rgba(0,0,0,0.8); }
+  .tour-actions { display: flex; justify-content: flex-end; margin-top: 18px; }
+  
+  .tour-fab {
+    position: fixed; bottom: 85px; right: 24px; z-index: 900;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 30px;
+    padding: 14px 24px; font-weight: 700; font-size: 17px; font-family: var(--font);
+    cursor: pointer; box-shadow: 0 8px 25px rgba(16,185,129,0.4);
+    display: flex; align-items: center; gap: 10px;
+    animation: pulseFab 2.5s infinite; transition: 0.2s;
+  }
+  .tour-fab:hover { transform: scale(1.05) translateY(-3px); box-shadow: 0 12px 30px rgba(16,185,129,0.6); }
+  @keyframes pulseFab { 0%{box-shadow: 0 0 0 0 rgba(16,185,129,0.6);} 70%{box-shadow: 0 0 0 20px rgba(16,185,129,0);} 100%{box-shadow: 0 0 0 0 rgba(16,185,129,0);} }
 
-  .msg-bubble {
-    padding:10px 14px; border-radius:14px; font-size:14px; line-height:1.6;
-    max-width:100%;
+  /* ── Login Overlay Removed ── */
+  
+  /* ── Profile icon ── */
+  .profile-btn {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--accent); border: none; cursor: pointer;
+    font-size: 18px; display: flex; align-items:center; justify-content:center;
+    color: #fff; font-weight: 700; flex-shrink: 0;
   }
-  .bot .msg-bubble {
-    background:var(--surface); border:1px solid var(--border);
-    border-top-left-radius:4px; color:var(--text);
+  .profile-modal {
+    position: fixed; inset: 0; z-index: 1500; display: none;
+    background: rgba(0,0,0,0.7); align-items: center; justify-content: center;
   }
-  .user .msg-bubble {
-    background:rgba(14,165,233,0.15); border:1px solid rgba(14,165,233,0.3);
-    border-top-right-radius:4px; color:#bae6fd;
+  .profile-modal.open { display: flex; }
+  .profile-modal-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 32px; width: 90%; max-width: 420px;
   }
+  .profile-modal-card h2 { color: var(--accent); margin-bottom: 20px; }
+  .pm-field { margin-bottom: 14px; }
+  .pm-field label { font-size: 13px; color: var(--muted); display:block; margin-bottom:4px; }
+  .pm-field input, .pm-field select { width:100%; background:var(--surface2); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:12px 14px; font-family:var(--font); font-size:15px; outline:none; }
+  .pm-save { background:var(--accent); border:none; color:#fff; padding:12px 24px; border-radius:10px; font-size:16px; font-weight:700; font-family:var(--font); cursor:pointer; width:100%; margin-top:8px; }
+  .pm-close { background:transparent; border:none; color:var(--muted); padding:10px 24px; border-radius:10px; font-size:14px; font-family:var(--font); cursor:pointer; width:100%; margin-top:4px; }
+  .pm-logout { background:rgba(239,68,68,0.15); border:1px solid #ef4444; color:#ef4444; padding:10px 24px; border-radius:10px; font-size:14px; font-weight:600; font-family:var(--font); cursor:pointer; width:100%; margin-top:4px; }
+  .pm-logout:hover { background:rgba(239,68,68,0.3); }
 
-  .msg-meta { font-size:10px; color:var(--muted); margin-top:4px; }
-
-  /* Agent tag on message */
-  .agent-tag {
-    display:inline-block; font-size:10px; padding:2px 7px;
-    border-radius:10px; margin-bottom:5px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px;
-  }
-
-  /* Typing indicator */
-  .typing { display:flex; gap:5px; align-items:center; padding:8px 0; }
-  .typing span { width:7px; height:7px; background:var(--accent); border-radius:50%; animation:bounce 1s infinite; }
-  .typing span:nth-child(2){animation-delay:.15s}
-  .typing span:nth-child(3){animation-delay:.3s}
-  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-
-  /* Input */
-  .input-area {
-    padding:16px 20px; border-top:1px solid var(--border);
-    background:var(--surface);
-    display:flex; gap:10px; align-items:flex-end;
-  }
-  .input-wrap { flex:1; background:var(--surface2); border:1px solid var(--border);
-    border-radius:14px; padding:10px 14px; transition:border-color 0.2s; }
-  .input-wrap:focus-within { border-color:var(--accent); }
-  #msg-input {
-    width:100%; background:transparent; border:none; outline:none;
-    color:var(--text); font-family:var(--font); font-size:14px;
-    resize:none; min-height:20px; max-height:100px; line-height:1.5;
-  }
-  #msg-input::placeholder { color:var(--muted); }
-
-  .send-btn {
-    width:44px; height:44px; background:var(--accent); border:none;
-    border-radius:12px; cursor:pointer; display:flex; align-items:center;
-    justify-content:center; font-size:18px; transition:all 0.2s; flex-shrink:0;
-  }
-  .send-btn:hover { background:#00b085; transform:scale(1.05); }
-  .send-btn:active { transform:scale(0.96); }
-
-  .mic-btn {
-    width:44px; height:44px; background:var(--surface2); border:1px solid var(--border);
-    border-radius:12px; cursor:pointer; display:flex; align-items:center; justify-content:center;
-    font-size:18px; transition:all 0.2s; flex-shrink:0; color:var(--text);
-  }
-  .mic-btn:hover { border-color:var(--accent2); transform:scale(1.05); }
-  .mic-btn:active { transform:scale(0.96); }
-
-  /* Welcome screen */
-  .welcome {
-    flex:1; display:flex; flex-direction:column; align-items:center;
-    justify-content:center; gap:16px; padding:30px; text-align:center;
-  }
-  .welcome-icon { font-size:52px; }
-  .welcome h2 { font-size:22px; font-weight:700; color:var(--accent); }
-  .welcome p { font-size:14px; color:var(--muted); max-width:360px; line-height:1.7; }
-  .quick-btns { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:8px; }
-  .quick-btn {
-    background:var(--surface); border:1px solid var(--border);
-    color:var(--text); padding:8px 14px; border-radius:20px;
-    font-family:var(--font); font-size:13px; cursor:pointer; transition:all 0.2s;
-  }
-  .quick-btn:hover { border-color:var(--accent); color:var(--accent); }
-
-  /* Mobile */
-  @media(max-width:640px){
-    .container{grid-template-columns:1fr}
-    .sidebar{display:none}
-  }
 </style>
 </head>
 <body>
 
-<!-- Header -->
+<!-- Removed Login Overlay -->
+
+<!-- Profile Edit Modal -->
+<div class="profile-modal" id="profile-modal">
+  <div class="profile-modal-card">
+    <h2>👤 <span id="pm-title">My Profile</span></h2>
+    <div class="pm-field"><label id="pm-lbl-name">Full Name</label><input type="text" id="pm-name"/></div>
+    <div class="pm-field"><label id="pm-lbl-bank">Bank</label>
+      <select id="pm-bank">
+        <option value="HDFC Bank">HDFC Bank</option>
+        <option value="SBI">State Bank of India (SBI)</option>
+        <option value="ICICI Bank">ICICI Bank</option>
+        <option value="Canara Bank">Canara Bank</option>
+        <option value="Bank of Baroda">Bank of Baroda</option>
+      </select>
+    </div>
+    <div class="pm-field"><label id="pm-lbl-accno">Account Number</label><input type="text" id="pm-accno" maxlength="20" inputmode="numeric"/></div>
+    <div class="pm-field"><label id="pm-lbl-lang">Language</label>
+      <select id="pm-lang" onchange="syncLoginLang(this.value)">
+        <option value="English">English</option>
+        <option value="Tamil">தமிழ்</option>
+      </select>
+    </div>
+    <button class="pm-save" onclick="saveProfileModal()">💾 Save Changes</button>
+    <button class="pm-close" onclick="closeProfileModal()">✖ Close</button>
+    <button class="pm-logout" onclick="logout()">🚪 Logout</button>
+  </div>
+</div>
+
 <div class="header">
   <div class="logo">
     <div class="logo-icon">💰</div>
-    <div>
-      <div class="logo-text">FinSathi</div>
-      <div class="logo-sub">Your Financial Companion</div>
-    </div>
+    <div class="logo-text">FinSathi</div>
   </div>
-  <select class="lang-select" id="lang-select" onchange="setLanguage(this.value)">
-    <option value="Tamil" selected>🇮🇳 Tamil</option>
-    <option value="English">🇬🇧 English</option>
-  </select>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <select class="lang-select" id="lang-select" onchange="switchLanguage(this.value)">
+      <option value="English">🇬🇧 English</option>
+      <option value="Tamil" selected>🇮🇳 Tamil</option>
+    </select>
+    <button class="profile-btn" onclick="openProfileModal()" id="profile-avatar-btn" title="My Profile">R</button>
+  </div>
 </div>
 
-<div class="container">
+<div class="tabs">
+  <button class="tab-btn active" id="tab-dash" onclick="switchTab('dashboard')">📊 <span data-en="Dashboard" data-ta="டாஷ்போர்டு" class="t-txt">டாஷ்போர்டு</span></button>
+  <button class="tab-btn" id="tab-chat" onclick="switchTab('chat')">💬 <span data-en="AI Assistant" data-ta="AI வழிகாட்டி" class="t-txt">AI வழிகாட்டி</span></button>
+</div>
 
-  <!-- Sidebar -->
-  <div class="sidebar">
+<div class="content">
 
-    <div class="sidebar-section">
-      <div class="sidebar-label">AI Agents</div>
-      <button class="agent-btn active" onclick="setAgent('cashflow', this)">
-        <div class="agent-icon" style="background:rgba(0,200,150,0.15)">📊</div>
-        <div><div>Cash Flow</div><div style="font-size:11px;color:var(--muted);font-weight:400">Track money in/out</div></div>
-      </button>
-      <button class="agent-btn" onclick="setAgent('riskguard', this)">
-        <div class="agent-icon" style="background:rgba(239,68,68,0.15)">🛡️</div>
-        <div><div>Risk Guard</div><div style="font-size:11px;color:var(--muted);font-weight:400">Detect scams & fraud</div></div>
-      </button>
-      <button class="agent-btn" onclick="setAgent('product', this)">
-        <div class="agent-icon" style="background:rgba(14,165,233,0.15)">🏦</div>
-        <div><div>Bank Match</div><div style="font-size:11px;color:var(--muted);font-weight:400">Find right products</div></div>
-      </button>
-      <button class="agent-btn" onclick="setAgent('education', this)">
-        <div class="agent-icon" style="background:rgba(245,158,11,0.15)">📚</div>
-        <div><div>Education</div><div style="font-size:11px;color:var(--muted);font-weight:400">Learn finance basics</div></div>
-      </button>
-      <button class="agent-btn" onclick="setAgent('budget', this)">
-        <div class="agent-icon" style="background:rgba(139,92,246,0.15)">📅</div>
-        <div><div>Budget Planner</div><div style="font-size:11px;color:var(--muted);font-weight:400">Plan weekly budget</div></div>
-      </button>
-      <button class="agent-btn" onclick="setAgent('merchant', this)">
-        <div class="agent-icon" style="background:rgba(236,72,153,0.15)">🏪</div>
-        <div><div>Merchant Check</div><div style="font-size:11px;color:var(--muted);font-weight:400">Check buyer/seller</div></div>
-      </button>
+  <!-- DASHBOARD VIEW -->
+  <div id="view-dashboard" class="view-section active">
+    
+    <div style="margin-bottom: 20px;">
+      <h2 id="user-greeting" style="color:var(--accent); font-size:24px; margin-bottom:5px;">...</h2>
+      <p style="color:var(--muted); font-size:14px;" data-en="Your Financial Overview | Tap the speaker icon to listen" data-ta="உங்கள் நிதி நிலை முடிவுகள் | கேட்க ஸ்பீக்கர் ஐகானை அழுத்தவும்" id="dash-sub-title">உங்கள் நிதி நிலை முடிவுகள் | கேட்க ஸ்பீக்கர் ஐகானை அழுத்தவும்</p>
     </div>
 
-    <div class="sidebar-section">
-      <div class="sidebar-label">This Week</div>
-      <div class="dash-grid">
-        <div class="dash-card">
-          <div class="dash-val">₹5,000</div>
-          <div class="dash-lbl">Income</div>
-        </div>
-        <div class="dash-card">
-          <div class="dash-val" style="color:var(--warn)">₹2,800</div>
-          <div class="dash-lbl">Expenses</div>
-        </div>
-        <div class="dash-card">
-          <div class="dash-val">₹2,200</div>
-          <div class="dash-lbl">Savings</div>
-        </div>
-        <div class="dash-card">
-          <div class="dash-val" style="color:var(--danger)">2</div>
-          <div class="dash-lbl">Alerts</div>
-        </div>
+    <!-- Today's Action Section -->
+    <div class="card" style="margin-bottom: 20px; border-left: 6px solid var(--accent2);">
+      <div class="card-header" style="margin-bottom: 5px;">
+        <div class="card-title">📅 <span data-en="Today's Action" data-ta="இன்றைய நடவடிக்கைகள்" class="t-txt">இன்றைய நடவடிக்கைகள்</span></div>
       </div>
-      <div class="alert-badge">⚠️ 2 suspicious SMS detected</div>
-      <div class="tip-box">💡 Save ₹50 today = ₹1,500 this month!</div>
+      <div id="todays-action-content">
+        Loading...
+      </div>
     </div>
 
+    <div class="dash-grid">
+      
+      <!-- Card 1: Risk Guard -->
+      <div class="card riskguard">
+        <div class="card-header">
+          <div class="card-title">🛡️ <span data-en="Security Alerts" data-ta="பாதுகாப்பு எச்சரிக்கைகள்" class="t-txt">பாதுகாப்பு எச்சரிக்கைகள்</span></div>
+          <button class="audio-btn" onclick="playAudio('riskguard')" title="Listen">🔊</button>
+        </div>
+        <div id="riskguard-content">
+          Loading...
+        </div>
+        <div id="riskguard-audio-text" style="display:none;"></div>
+      </div>
+
+      <!-- Card 2: Cash Flow -->
+      <div class="card cashflow">
+        <div class="card-header">
+          <div class="card-title">💵 <span data-en="Weekly Cash Flow" data-ta="வாராந்திர பணப்புழக்கம்" class="t-txt">வாராந்திர பணப்புழக்கம்</span></div>
+          <button class="audio-btn" onclick="playAudio('cashflow')" title="Listen">🔊</button>
+        </div>
+        <div id="cashflow-content">
+          Loading...
+        </div>
+        <div id="cashflow-audio-text" style="display:none;"></div>
+      </div>
+
+      <!-- Card 3: Education -->
+      <div class="card education">
+        <div class="card-header">
+          <div class="card-title">📚 <span data-en="Today's Lesson" data-ta="இன்றைய பாடம்" class="t-txt">இன்றைய பாடம்</span></div>
+          <button class="audio-btn" onclick="playAudio('education')" title="Listen">🔊</button>
+        </div>
+        <div id="education-content">
+          Loading...
+        </div>
+        <div id="education-audio-text" style="display:none;"></div>
+      </div>
+
+      <!-- Card 4: Product Match -->
+      <div class="card product">
+        <div class="card-header">
+          <div class="card-title">🏦 <span data-en="Product Match" data-ta="வங்கி திட்டங்கள்" class="t-txt">வங்கி திட்டங்கள்</span></div>
+          <button class="audio-btn" onclick="playAudio('product')" title="Listen">🔊</button>
+        </div>
+        <div id="product-content">
+          Loading...
+        </div>
+        <div id="product-audio-text" style="display:none;"></div>
+      </div>
+
+    </div>
   </div>
 
-  <!-- Chat Area -->
-  <div class="chat-area">
-    <div class="chat-header">
-      <div class="agent-icon" style="font-size:20px" id="active-icon">📊</div>
-      <div>
-        <div style="font-weight:600" id="active-name">Cash Flow Agent</div>
-        <div class="agent-status">
-          <div class="status-dot"></div>
-          <span style="font-size:12px;color:var(--muted)">Online · Rule-based + optional translation (Free)</span>
+  <!-- CHAT VIEW -->
+  <div id="view-chat" class="view-section" style="padding:0; max-width:100%;">
+    <div class="chat-container">
+      <div class="messages" id="messages">
+        <div style="text-align:center; padding: 50px 20px;">
+          <h2 style="color:var(--accent); margin-bottom:12px; font-size:28px;">FinSathi AI 🤖</h2>
+          <p style="color:var(--muted); max-width:400px; margin:0 auto; font-size:16px; line-height:1.6;" data-en="Ask me perfectly anything about loans, savings, or banks. I speak native English and Tamil. ✨" data-ta="கடன், சேமிப்பு அல்லது வங்கி பற்றி என்னிடம் உங்கள் மொழியில் கேளுங்கள். ✨">கடன், சேமிப்பு அல்லது வங்கி பற்றி என்னிடம் உங்கள் மொழியில் கேளுங்கள். ✨</p>
         </div>
       </div>
-    </div>
-
-    <!-- SMS Quick paste bar -->
-    <div class="sms-bar">
-      <span class="sms-label">📱 Try SMS:</span>
-      <div class="sms-chip" onclick="pasteAndSend('HDFC Bank: Rs.5000 credited. Bal: Rs.12,340')">HDFC ₹5000 credit</div>
-      <div class="sms-chip" onclick="pasteAndSend('Click here to claim Rs.50,000 prize: bit.ly/win99 - Act now!')">⚠️ Scam SMS</div>
-      <div class="sms-chip" onclick="pasteAndSend('SBI: Rs.800 debited for electricity bill')">SBI ₹800 bill</div>
-      <div class="sms-chip" onclick="pasteAndSend('What is EMI and how does it work?')">What is EMI?</div>
-    </div>
-
-    <!-- Messages -->
-    <div class="messages" id="messages">
-      <div class="welcome" id="welcome-screen">
-        <div class="welcome-icon">🙏</div>
-        <h2>Vanakkam! Welcome to FinSathi</h2>
-        <p>Your AI financial companion. Ask me about your bank SMS, check for scams, learn about savings, or plan your budget — all in your language.</p>
-        <div class="quick-btns">
-          <button class="quick-btn" onclick="sendQuick('I got an SMS from my bank. Can you help me understand it?')">Understand SMS</button>
-          <button class="quick-btn" onclick="sendQuick('Is this link safe? bit.ly/claim-prize-now')">Check scam link</button>
-          <button class="quick-btn" onclick="sendQuick('What is the best way to save money for my family?')">Savings advice</button>
-          <button class="quick-btn" onclick="sendQuick('Explain what EMI means in simple words')">What is EMI?</button>
+      <div class="input-area">
+        <div class="input-wrap">
+          <textarea id="msg-input" placeholder="Type a message..." rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage();}"></textarea>
         </div>
+        <button class="mic-btn" id="mic-btn" onclick="startVoice()" title="Speak">🎤</button>
+        <button class="send-btn" onclick="sendMessage()">➤</button>
       </div>
     </div>
+  </div>
 
-    <!-- Input -->
-    <div class="input-area">
-      <div class="input-wrap">
-        <textarea id="msg-input" placeholder="Type your question or paste a bank SMS here..." rows="1"
-          onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
-      </div>
-    <button class="mic-btn" id="mic-btn" onclick="startVoice()" title="Speak">🎤</button>
-      <button class="send-btn" onclick="sendMessage()" title="Send">➤</button>
-    </div>
+</div>
+
+<!-- AI Guide UI Elements -->
+<button class="tour-fab" onclick="startTour()">🤖 <span data-en="AI Guide" data-ta="வழிகாட்டி" class="t-txt">வழிகாட்டி</span></button>
+<div id="tour-overlay" class="tour-overlay"></div>
+<div id="tour-popup" class="tour-popup">
+  <h3 id="tour-title">Title</h3>
+  <p id="tour-text">Text</p>
+  <div class="tour-actions">
+    <button onclick="endTour()" style="background:rgba(239,68,68,0.2);border:none;color:#ef4444;border-radius:8px;padding:8px 16px;cursor:pointer;font-family:var(--font);font-size:14px;font-weight:700;">Close Tour ✖</button>
   </div>
 </div>
 
 <script>
 const API = 'http://localhost:8000';
-let currentAgent = 'auto';
 let currentLanguage = 'Tamil';
-let chatStarted = false;
+let currentUserId = 'finsathi_user';
+let userProfile = { name: 'Guest', bank: 'HDFC Bank', lang: 'Tamil' };
 
-const AGENT_INFO = {
-  auto:       { name: 'Smart Assistant', icon: '🤖', color: '#0ea5e9' },
-  cashflow:  { name: 'Cash Flow Agent',    icon: '📊', color: '#00c896' },
-  riskguard: { name: 'Risk Guard Agent',   icon: '🛡️', color: '#ef4444' },
-  product:   { name: 'Bank Match Agent',   icon: '🏦', color: '#0ea5e9' },
-  education: { name: 'Education Agent',    icon: '📚', color: '#f59e0b' },
-  budget:    { name: 'Budget Planner',     icon: '📅', color: '#8b5cf6' },
-  merchant:  { name: 'Merchant Checker',   icon: '🏪', color: '#ec4899' },
-};
-
-const UI_DICT = {
+// ── Basic translation dict ──
+const dict = {
+  English: {
+    Income: "Income", Expenses: "Expenses", Savings: "Savings",
+    Target: "Target", Status: "Status", Good: "Good", NeedsImp: "Needs Improvement",
+    Safe: "SAFE", Danger: "DANGER", Alerts: "Alerts"
+  },
   Tamil: {
-    "Your Financial Companion": "உங்கள் நிதி வழிகாட்டி",
-    "AI Agents": "செயற்கை நுண்ணறிவு முகவர்கள்",
-    "Cash Flow Agent": "பணப்புழக்க முகவர்",
-    "Cash Flow": "பணப்புழக்கம்",
-    "Track money in/out": "வரவு செலவு கண்காணிப்பு",
-    "Risk Guard Agent": "பாதுகாப்பு முகவர்",
-    "Risk Guard": "பாதுகாப்பு அரண்",
-    "Detect scams & fraud": "மோசடிகளைக் கண்டறிதல்",
-    "Bank Match Agent": "வங்கி திட்ட முகவர்",
-    "Bank Match": "வங்கித் திட்டங்கள்",
-    "Find right products": "பொருத்தமான திட்டங்கள்",
-    "Education Agent": "கல்வி முகவர்",
-    "Education": "கல்வி",
-    "Learn finance basics": "நிதி அடிப்படை கல்வி",
-    "Budget Planner": "பட்ஜெட் திட்டம்",
-    "Plan weekly budget": "வாராந்திர பட்ஜெட்",
-    "Merchant Checker": "வியாபாரி சரிபார்ப்பு",
-    "Merchant Check": "வியாபாரி சரிபார்ப்பு",
-    "Check buyer/seller": "விற்பனையாளர்/வாங்குபவர் சரிபார்ப்பு",
-    "This Week": "இந்த வாரம்",
-    "Income": "வருமானம்",
-    "Expenses": "செலவுகள்",
-    "Savings": "சேமிப்பு",
-    "Alerts": "எச்சரிக்கைகள்",
-    "2 suspicious SMS detected": "2 சந்தேகத்திற்குரிய SMS கண்டறியப்பட்டது",
-    "Save ₹50 today = ₹1,500 this month!": "இன்று ₹50 சேமித்தால் = இந்த மாதம் ₹1,500!",
-    "Online · Rule-based + optional translation (Free)": "ஆன்லைன் · இலவசம்",
-    "Try SMS:": "SMS முயற்சிக்கவும்:",
-    "HDFC ₹5000 credit": "HDFC ₹5000 வரவு",
-    "Scam SMS": "மோசடி SMS",
-    "SBI ₹800 bill": "SBI ₹800 செலவு",
-    "What is EMI?": "EMI என்றால் என்ன?",
-    "Vanakkam! Welcome to FinSathi": "வணக்கம்! FinSathi-க்கு நல்வரவு",
-    "Your AI financial companion. Ask me about your bank SMS, check for scams, learn about savings, or plan your budget — all in your language.": "உங்கள் AI நிதி வழிகாட்டி. வங்கியின் SMS, மோசடிகள், சேமிப்பு அல்லது பட்ஜெட் பற்றி தமிழில் கேளுங்கள்.",
-    "Understand SMS": "SMS-ஐப் புரிந்துகொள்",
-    "Check scam link": "மோசடி லிங்க்கை சரிபார்",
-    "Savings advice": "சேமிப்பு ஆலோசனை",
-    "Type your question or paste a bank SMS here...": "உங்கள் கேள்வியை டைப் செய்யவும் அல்லது வங்கி SMS-ஐ பேஸ்ட் செய்யவும்...",
-    "Smart Assistant": "ஸ்மார்ட் உதவியாளர்"
+    Income: "வருமானம்", Expenses: "செலவுகள்", Savings: "சேமிப்பு",
+    Target: "இலக்கு", Status: "நிலை", Good: "நன்று", NeedsImp: "கவனம் தேவை",
+    Safe: "பாதுகாப்பானது", Danger: "ஆபத்து", Alerts: "எச்சரிக்கைகள்"
   }
 };
+function t(key) { return dict[currentLanguage][key] || key; }
 
-let _origDom = [];
-function initDomTrans() {
-  if (_origDom.length) return;
-  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-  let n; while ((n = walk.nextNode())) if (n.nodeValue.trim()) _origDom.push({node: n, orig: n.nodeValue});
-  const i = document.getElementById('msg-input');
-  if (i) _origDom.push({node: i, orig: i.getAttribute('placeholder'), isInput: true});
-}
-function t(text, lang) {
-  if (lang !== 'Tamil') return text;
-  let res = text;
-  Object.keys(UI_DICT.Tamil).sort((a,b)=>b.length-a.length).forEach(k => {
-    if (res.includes(k)) res = res.replace(k, UI_DICT.Tamil[k]);
-  });
-  return res;
-}
-
-(function initAgentUI() {
-  document.querySelectorAll('.agent-btn').forEach(b => b.classList.remove('active'));
-  const info = AGENT_INFO[currentAgent] || AGENT_INFO.cashflow;
-  document.getElementById('active-icon').textContent = info.icon;
-  document.getElementById('active-name').textContent = t(info.name, currentLanguage);
-})();
-
-function setAgent(agent, btn) {
-  currentAgent = agent;
-  document.querySelectorAll('.agent-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  const info = AGENT_INFO[agent];
-  document.getElementById('active-icon').textContent = info.icon;
-  document.getElementById('active-name').textContent = t(info.name, currentLanguage);
-}
-
-function setLanguage(lang) { 
-  currentLanguage = lang; 
-  initDomTrans();
-  _origDom.forEach(item => {
-    const text = t(item.orig, lang);
-    if (item.isInput) item.node.setAttribute('placeholder', text);
-    else item.node.nodeValue = text;
-  });
-  // Update header active agent specifically
-  const info = AGENT_INFO[currentAgent] || AGENT_INFO.cashflow;
-  document.getElementById('active-name').textContent = t(info.name, lang);
-}
-
-// Initial call to set language immediately on load since default is Tamil.
-window.addEventListener('DOMContentLoaded', () => setLanguage(currentLanguage));
-
-
-function autoResize(el) {
-  el.style.height = 'auto';
-  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
-}
-
-function handleKey(e) {
-  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
-}
-
-function pasteAndSend(text) {
-  document.getElementById('msg-input').value = text;
-  // Auto-switch to risk guard if it looks like a scam
-  if (text.includes('bit.ly') || text.includes('prize') || text.includes('OTP')) {
-    const btn = document.querySelectorAll('.agent-btn')[1];
-    setAgent('riskguard', btn);
+// ── Session persistence ──
+function loadSession() {
+  const saved = localStorage.getItem('finsathi_user');
+  if (saved) {
+    try { userProfile = JSON.parse(saved); currentLanguage = userProfile.lang || 'Tamil'; applySession(); return true; }
+    catch(e) {}
   }
-  sendMessage();
+  return false;
 }
 
-function sendQuick(text) {
-  document.getElementById('msg-input').value = text;
-  sendMessage();
-}
-
-function hideWelcome() {
-  if (!chatStarted) {
-    const w = document.getElementById('welcome-screen');
-    if (w) w.remove();
-    chatStarted = true;
+function applySession() {
+  document.getElementById('lang-select').value = currentLanguage;
+  const initials = (userProfile.name || 'G').charAt(0).toUpperCase();
+  document.getElementById('profile-avatar-btn').textContent = initials;
+  switchLanguage(currentLanguage);
+  loadDashboard();
+  if (!localStorage.getItem('finsathi_tour_done')) {
+    setTimeout(startTour, 1200);
+    localStorage.setItem('finsathi_tour_done', '1');
   }
 }
 
-function addMessage(role, text, agent) {
-  hideWelcome();
+// ── Profile Modal ──
+function openProfileModal() {
+  document.getElementById('pm-name').value  = userProfile.name  || 'Guest';
+  document.getElementById('pm-bank').value  = userProfile.bank  || 'HDFC Bank';
+  document.getElementById('pm-accno').value = userProfile.accno || '';
+  document.getElementById('pm-lang').value  = userProfile.lang  || 'Tamil';
+  const isTa = currentLanguage === 'Tamil';
+  document.getElementById('pm-title').textContent    = isTa ? 'என் சுயவிவரம்' : 'My Profile';
+  document.getElementById('pm-lbl-name').textContent = isTa ? 'பெயர்'      : 'Full Name';
+  document.getElementById('pm-lbl-bank').textContent = isTa ? 'வங்கி'      : 'Bank';
+  document.getElementById('pm-lbl-accno').textContent= isTa ? 'கணக்கு எண்' : 'Account Number';
+  document.getElementById('pm-lbl-lang').textContent = isTa ? 'மொழி'       : 'Language';
+  document.getElementById('profile-modal').classList.add('open');
+}
+function closeProfileModal() { document.getElementById('profile-modal').classList.remove('open'); }
+function saveProfileModal() {
+  const name  = document.getElementById('pm-name').value.trim();
+  const bank  = document.getElementById('pm-bank').value;
+  const accno = document.getElementById('pm-accno').value.trim();
+  const lang  = document.getElementById('pm-lang').value;
+  if (!name) return;
+  userProfile = { name, bank, accno, lang };
+  currentLanguage = lang;
+  localStorage.setItem('finsathi_user', JSON.stringify(userProfile));
+  document.getElementById('profile-avatar-btn').textContent = name.charAt(0).toUpperCase();
+  document.getElementById('lang-select').value = lang;
+  switchLanguage(lang); loadDashboard(); closeProfileModal();
+}
+
+function logout() {
+  const isTa = currentLanguage === 'Tamil';
+  const msg = isTa ? 'வெளியேற விரும்புகிறீர்களா?' : 'Are you sure you want to logout?';
+  if (!confirm(msg)) return;
+  
+  localStorage.removeItem('finsathi_user');
+  localStorage.removeItem('finsathi_tour_done');
+  userProfile = { name: 'Guest', bank: 'HDFC Bank', lang: 'Tamil' };
+  currentLanguage = 'Tamil';
+  
+  speechSynthesis.cancel();
+  document.getElementById('profile-avatar-btn').textContent = 'G';
+  closeProfileModal();
+  
+  setTimeout(initTourWithGesture, 1000);
+}
+
+function initTourWithGesture() {
+  const btnText = currentLanguage === 'Tamil' ? 'வழிகாட்டியைத் தொடங்கு' : 'Start AI Guide & Setup';
+  
+  const startOverlay = document.createElement('div');
+  startOverlay.id = 'login-start-overlay';
+  startOverlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:4000;display:flex;align-items:center;justify-content:center;flex-direction:column;backdrop-filter:blur(8px);';
+  startOverlay.innerHTML = `
+    <div style="font-size:54px;margin-bottom:15px;animation:tourPulse 1.5s infinite alternate;border-radius:50px;background:rgba(0,200,150,0.2);padding:10px;">🤖</div>
+    <h2 style="color:#00c896;font-family:\\'Baloo 2\\',sans-serif;margin-bottom:25px;font-size:32px;text-shadow:0 2px 10px rgba(0,200,150,0.4);">FinSathi</h2>
+    <button id="btn-start-guide" style="background:#00c896;border:none;color:#fff;padding:16px 36px;border-radius:30px;font-size:20px;font-weight:700;cursor:pointer;font-family:\\'Baloo 2\\',sans-serif;box-shadow:0 10px 25px rgba(0,200,150,0.4);transition:transform 0.2s;">${btnText}</button>
+  `;
+  document.body.appendChild(startOverlay);
+  document.getElementById('btn-start-guide').onclick = () => {
+    startOverlay.remove();
+    applySession();
+  };
+}
+
+// ── Init ──
+window.addEventListener('load', () => {
+  speechSynthesis.getVoices();
+  speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
+  if (!loadSession()) { setTimeout(initTourWithGesture, 1200); }
+});
+
+async function loadDashboard() {
+  try {
+    const res = await fetch(`${API}/dashboard/${currentUserId}`);
+    const data = await res.json();
+    renderDashboard(data);
+  } catch (err) {
+    console.error("Dashboard DB fetch failed, using fallback UI");
+    // Fallback data for demo representation
+    renderDashboard({
+      cashflow: { income: 5000, expense: 3200, savings: 1800, safe_saving_target: 1000, affordability_status: "Good" },
+      riskguard: { status: "SAFE", alert_count: 0, warnings: [] },
+      product: { shortlist: [{name: "Post Office RD", desc: "Save ₹100/month safely"}, {name: "Jan Dhan Account", desc: "Zero balance account, free"}] },
+      education: { title: "The Power of Insurance", content: "You are saving well! Protecting your family with life and health insurance is the next step." }
+    });
+  }
+}
+
+function renderDashboard(data) {
+  // Use live localStorage profile as source of truth for name
+  const name = (userProfile && userProfile.name) || (data.user_profile && data.user_profile.name) || 'Friend';
+  const bank = (userProfile && userProfile.bank) || (data.user_profile && data.user_profile.bank) || 'HDFC Bank';
+  const greetingEn = "Welcome back, " + name + "!";
+  const greetingTa = "நல்வரவு, " + name + "!";
+  const greetEl = document.getElementById('user-greeting');
+  if (greetEl) {
+    greetEl.innerText = currentLanguage === 'Tamil' ? greetingTa : greetingEn;
+    greetEl.dataset.en = greetingEn;
+    greetEl.dataset.ta = greetingTa;
+  }
+  // Personalise chat placeholder
+  const chatInput = document.getElementById('msg-input');
+  if (chatInput) chatInput.placeholder = currentLanguage === 'Tamil' ? name + ' – உங்கள் கேள்வியை தட்டச்சு செய்யுங்கள்...' : 'Hi ' + name + '! Type your question here...';
+
+  // Render Today's Action
+  const act = data.todays_action || {};
+  let actHTML = "";
+  if (act.emi_deadline) {
+    actHTML += `<div class="list-item" style="border-left: 3px solid var(--warn);">
+      <div class="list-title">${currentLanguage === 'Tamil' ? "வரவிருக்கும் EMI" : "Upcoming EMI"} - ₹${act.emi_amount}</div>
+      <div class="list-desc" style="color:var(--warn); font-weight:600;">${currentLanguage === 'Tamil' ? "காலக்கெடு: " + act.emi_deadline_ta : "Deadline: " + act.emi_deadline}</div>
+    </div>`;
+  }
+  if (act.recent_paid) {
+    actHTML += `<div class="list-item" style="border-left: 3px solid var(--accent);">
+      <div class="list-title">${currentLanguage === 'Tamil' ? "சமீபத்திய கட்டணம்" : "Recently Paid"}</div>
+      <div class="list-desc">${currentLanguage === 'Tamil' ? act.recent_paid_ta : act.recent_paid} ✅</div>
+    </div>`;
+  }
+  document.getElementById('todays-action-content').innerHTML = actHTML;
+
+  // 1. Cashflow
+  const cf = data.cashflow || {};
+  const cfStatusCls = cf.affordability_status === "Good" ? "badge-safe" : "badge-neutral";
+  const cfStatusTxt = cf.affordability_status === "Good" ? t("Good") : t("NeedsImp");
+  
+  document.getElementById('cashflow-content').innerHTML = `
+    <div class="stat-grid">
+      <div class="stat-box"><div class="stat-lbl">${t("Income")}</div><div class="stat-val" style="color:var(--accent)">₹${cf.income||0}</div></div>
+      <div class="stat-box"><div class="stat-lbl">${t("Expenses")}</div><div class="stat-val" style="color:var(--warn)">₹${cf.expense||0}</div></div>
+      <div class="stat-box"><div class="stat-lbl">${t("Savings")}</div><div class="stat-val">₹${cf.savings||0}</div></div>
+      <div class="stat-box"><div class="stat-lbl">${t("Target")}</div><div class="stat-val">₹${cf.safe_saving_target||0}</div></div>
+    </div>
+    <div style="text-align:center; margin-top:10px;"><span class="highlight-badge ${cfStatusCls}">${t("Status")}: ${cfStatusTxt}</span></div>
+  `;
+  // Store both English and Tamil dynamically from backend
+  document.getElementById('cashflow-audio-text').dataset.en = cf.text_en || "";
+  document.getElementById('cashflow-audio-text').dataset.ta = cf.text_ta || "";
+
+  // 2. Risk Guard
+  const rg = data.riskguard || {};
+  const rgStatusCls = rg.status === "DANGER" ? "badge-danger" : "badge-safe";
+  const rgStatusTxt = rg.status === "DANGER" ? t("Danger") : t("Safe");
+  
+  let rgHTML = `<div style="text-align:center; margin-bottom:15px;"><span class="highlight-badge ${rgStatusCls}">${rgStatusTxt}</span></div>`;
+  if (rg.warnings && rg.warnings.length > 0) {
+    rg.warnings.forEach(w => {
+      // Use localized warning description if backend provides it
+      const reasonLocalized = currentLanguage === 'Tamil' ? w.reason_ta : w.reason;
+      rgHTML += `<div class="list-item" style="border-left: 3px solid var(--danger);"><div class="list-title">SMS Alert</div><div class="list-desc">${w.text}<br/><strong style="color:var(--danger)">${reasonLocalized||w.reason}</strong></div></div>`;
+    });
+  } else {
+    rgHTML += `<div class="text-block" style="text-align:center; color:var(--muted);">No suspicious links or messages found.</div>`;
+  }
+  document.getElementById('riskguard-content').innerHTML = rgHTML;
+  document.getElementById('riskguard-audio-text').dataset.en = rg.text_en || "";
+  document.getElementById('riskguard-audio-text').dataset.ta = rg.text_ta || "";
+
+  // 3. Education
+  const edu = data.education || {};
+  document.getElementById('education-content').innerHTML = `
+    <div class="text-block" style="font-weight:700; color:var(--accent); margin-bottom:8px;">${currentLanguage === 'Tamil' ? edu.title_ta : edu.title}</div>
+    <div class="text-block">${currentLanguage === 'Tamil' ? edu.content_ta : edu.content}</div>
+  `;
+  document.getElementById('education-audio-text').dataset.en = `${edu.title}. ${edu.content}`;
+  document.getElementById('education-audio-text').dataset.ta = `${edu.title_ta}. ${edu.content_ta}`;
+
+  // 4. Product
+  const prod = data.product || {};
+  let prodHTML = ``;
+  if (prod.shortlist) {
+    prod.shortlist.forEach(p => {
+      prodHTML += `<div class="list-item"><div class="list-title">${currentLanguage === 'Tamil' ? p.name_ta: p.name}</div><div class="list-desc">${currentLanguage === 'Tamil' ? p.desc_ta: p.desc}</div></div>`;
+    });
+  }
+  document.getElementById('product-content').innerHTML = prodHTML;
+  document.getElementById('product-audio-text').dataset.en = prod.text_en || "";
+  document.getElementById('product-audio-text').dataset.ta = prod.text_ta || "";
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+  document.getElementById('tab-' + (tab === 'dashboard' ? 'dash' : 'chat')).classList.add('active');
+  document.getElementById('view-' + tab).classList.add('active');
+}
+
+function switchLanguage(lang) {
+  currentLanguage = lang;
+  
+  document.querySelectorAll('.t-txt, #dash-sub-title, p[data-en], #msg-input, #user-greeting').forEach(el => {
+    if(el.tagName === 'TEXTAREA') {
+      const pl = lang === 'English' ? 'Type a message...' : 'உங்கள் செய்தியை உள்ளிடவும்...';
+      el.setAttribute('placeholder', pl);
+    } else {
+      const trans = lang === 'English' ? el.getAttribute('data-en') : el.getAttribute('data-ta');
+      if (trans) el.innerText = trans;
+    }
+  });
+
+  // Re-fetch dashboard data to re-render dictionary tokens correctly
+  loadDashboard();
+}
+
+async function playAudio(id) {
+  // TTS Logic for illiterate tracking
+  const audioElement = document.getElementById(id + '-audio-text');
+  
+  // Use pure translated strings emitted from our Python backend!
+  let text = currentLanguage === 'Tamil' ? audioElement.dataset.ta : audioElement.dataset.en;
+  
+  const utterance = new SpeechSynthesisUtterance(text);
+  
+  if (currentLanguage === 'Tamil') {
+    // Attempt to set Tamil voice if available natively from OS
+    const voices = speechSynthesis.getVoices();
+    const taVoice = voices.find(v => v.lang.includes('ta') || v.lang.includes('ta-IN'));
+    if (taVoice) utterance.voice = taVoice;
+    utterance.lang = 'ta-IN'; // Explicitly set OS localization engine to Tamil
+  } else {
+    const voices = speechSynthesis.getVoices();
+    const enVoice = voices.find(v => v.lang.includes('en-IN')) || voices.find(v => v.lang.includes('en'));
+    if (enVoice) {
+      utterance.voice = enVoice;
+      utterance.lang = enVoice.lang;
+    } else {
+      utterance.lang = 'en-US';
+    }
+  }
+
+  // Visual feedback on button
+  const btns = document.querySelectorAll(`.${id} .audio-btn`);
+  btns.forEach(b => b.style.background = 'var(--accent)');
+  utterance.onend = () => btns.forEach(b => b.style.background = 'var(--surface2)');
+  
+  speechSynthesis.speak(utterance);
+}
+
+// Ensure voices are loaded
+speechSynthesis.onvoiceschanged = () => { console.log("Voices loaded") };
+
+// --- CHAT LOGIC ---
+let recognition;
+function startVoice() {
+  const btn = document.getElementById('mic-btn');
+  try {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      alert("Voice recognition is not supported in this browser.");
+      return;
+    }
+    
+    if (recognition) {
+       recognition.stop();
+       recognition = null;
+       btn.classList.remove('recording');
+       return;
+    }
+
+    recognition = new SpeechRecognition();
+    recognition.lang = currentLanguage === 'Tamil' ? 'ta-IN' : 'en-IN';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => { btn.classList.add('recording'); };
+    recognition.onerror = () => { btn.classList.remove('recording'); recognition = null; };
+    recognition.onend = () => { btn.classList.remove('recording'); recognition = null; };
+
+    recognition.onresult = (e) => {
+      const txt = e.results[0][0].transcript;
+      document.getElementById('msg-input').value = txt;
+      sendMessage();
+    };
+
+    recognition.start();
+  } catch (err) {
+    btn.classList.remove('recording');
+  }
+}
+
+function addMsg(role, text) {
   const msgs = document.getElementById('messages');
-  const info = AGENT_INFO[agent] || AGENT_INFO.cashflow;
   const div = document.createElement('div');
   div.className = `msg ${role}`;
-
   if (role === 'bot') {
-    div.innerHTML = `
-      <div class="msg-avatar bot-avatar">${info.icon}</div>
-      <div>
-        <div class="agent-tag" style="background:${info.color}20;color:${info.color}">${info.name}</div>
-        <div class="msg-bubble">${text.replace(/\n/g,'<br>')}</div>
-        <div class="msg-meta">${new Date().toLocaleTimeString()}</div>
-      </div>`;
+    div.innerHTML = `<div class="msg-avatar bot-avatar">🤖</div><div class="msg-bubble">${text.replace(/\n/g,'<br>')}</div>`;
   } else {
-    div.innerHTML = `
-      <div class="msg-avatar user-avatar">🧑</div>
-      <div>
-        <div class="msg-bubble">${text}</div>
-        <div class="msg-meta" style="text-align:right">${currentLanguage} · ${new Date().toLocaleTimeString()}</div>
-      </div>`;
+    div.innerHTML = `<div class="msg-avatar user-avatar">🧑</div><div class="msg-bubble">${text}</div>`;
   }
   msgs.appendChild(div);
   msgs.scrollTop = msgs.scrollHeight;
-}
-
-function showTyping() {
-  hideWelcome();
-  const msgs = document.getElementById('messages');
-  const div = document.createElement('div');
-  div.className = 'msg bot';
-  div.id = 'typing-indicator';
-  div.innerHTML = `
-    <div class="msg-avatar bot-avatar">${AGENT_INFO[currentAgent].icon}</div>
-    <div class="msg-bubble" style="background:var(--surface);border:1px solid var(--border)">
-      <div class="typing"><span></span><span></span><span></span></div>
-    </div>`;
-  msgs.appendChild(div);
-  msgs.scrollTop = msgs.scrollHeight;
-}
-
-function hideTyping() {
-  const t = document.getElementById('typing-indicator');
-  if (t) t.remove();
 }
 
 async function sendMessage() {
   const input = document.getElementById('msg-input');
   const text = input.value.trim();
   if (!text) return;
-
+  
   input.value = '';
-  input.style.height = 'auto';
-  addMessage('user', text, currentAgent);
-  showTyping();
-
+  addMsg('user', text);
+  
   try {
     const res = await fetch(`${API}/chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        message: text,
-        agent: currentAgent,
-        language: currentLanguage,
-        user_id: 'demo_user'
-      })
+      body: JSON.stringify({ message: text, agent: 'general', language: currentLanguage, user_id: currentUserId })
     });
-
     const data = await res.json();
-    hideTyping();
-    addMessage('bot', data.reply, data.agent || currentAgent);
-    speakReply(data.reply);
-
+    addMsg('bot', data.reply);
+    speakBotReply(data.reply);
   } catch (err) {
-    hideTyping();
-    // Fallback demo replies when backend is not running
-    const fallbacksEn = {
-      cashflow:  `📊 [Demo Mode]\n\nYour SMS shows ₹5,000 was credited this week.\nExpenses: ₹2,800. You saved ₹2,200!\nTip: Put ₹500 in recurring deposit for safety.`,
-      riskguard: `🚨 DANGER!\n\nThis message looks like a SCAM.\nReason: No real bank sends prize links via SMS.\nDo NOT click any link. Delete this SMS immediately.`,
-      product:   `🏦 Best for you:\n\n1. Jan Dhan Account — Zero balance, free\n2. PM Suraksha Bima — ₹20/year insurance\n3. Post Office RD — Save ₹100/month safely`,
-      education: `📚 What is EMI?\n\nEMI means Equal Monthly Installment.\nExample: Borrow ₹12,000, pay ₹1,000 every month for 12 months.\nTip: Always check the total interest before taking any loan.`,
-      budget:    `📅 Your Budget Plan:\n\n50% Needs (rent, food): ₹2,500\n30% Wants (mobile, transport): ₹1,500\n20% Savings: ₹1,000\nYou are on track! Keep saving daily.`,
-      merchant:  `🏪 Transaction Check:\n\nThis pattern looks NORMAL for regular purchases.\nNo suspicious activity detected.\nAlways ask for receipt when paying cash.`,
-    };
-    const fallbacksTa = {
-      cashflow:  `📊 [டெமோ மோட்]\n\nஇந்த வாரம் ₹5,000 உங்கள் கணக்கில் வரவு.\nசெலவுகள்: ₹2,800. உங்கள் சேமிப்பு ₹2,200!\nஆலோசனை: பாதுகாப்பிற்காக ₹500 RD-ல் போடவும்.`,
-      riskguard: `🚨 ஆபத்து!\n\nஇது ஒரு மோசடி SMS போலத் தெரிகிறது.\nகாரணம்: எந்த வங்கியும் SMS மூலம் பரிசு লিঙ্ক அனுப்புவதில்லை.\nஎந்த லிங்க்கையும் கிளிக் செய்ய வேண்டாம். உடனே அழிக்கவும்.`,
-      product:   `🏦 உங்களுக்கு ஏற்ற திட்டங்கள்:\n\n1. ஜன் தன் கணக்கு — ஜீரோ பேலன்ஸ், இலவசம்\n2. PM சுரக்ஷா பீமா — ஆண்டுக்கு ₹20 இன்சூரன்ஸ்\n3. போஸ்ட் ஆபிஸ் RD — மாதம் ₹100 பாதுகாப்பாக சேமிக்கவும்`,
-      education: `📚 EMI என்றால் என்ன?\n\nEMI என்பது மாதத் தவணை முறை.\nஉதாரணம்: ₹12,000 கடன் வாங்கினால், 12 மாதங்களுக்கு மாதம் ₹1,000 செலுத்த வேண்டும்.\nஆலோசனை: கடன் வாங்கும் முன் எப்போதும் மொத்த வட்டியைக் கணக்கிடுங்கள்.`,
-      budget:    `📅 உங்களின் பட்ஜெட் திட்டம்:\n\n50% தேவைகள் (வாடகை, உணவு): ₹2,500\n30% விருப்பங்கள் (மொபைல், போக்குவரத்து): ₹1,500\n20% சேமிப்பு: ₹1,000\nநீங்கள் சரியான பாதையில் உள்ளீர்கள்! தினமும் சேமிக்கவும்.`,
-      merchant:  `🏪 பரிவர்த்தனை சோதனை:\n\nஇது வழக்கம் போல் நடக்கும் பரிவர்த்தனை போல் தெரிகிறது.\nஎந்த சந்தேகத்திற்கிடமான செயல்பாடும் இல்லை.\nபணம் கொடுக்கும்போது எப்போதும் ரசீது கேட்கவும்.`,
-    };
-    
-    const demoAgent =
-      currentAgent === 'auto'
-        ? (text.includes('bit.ly') || text.includes('prize') || text.includes('OTP') ? 'riskguard' : 'cashflow')
-        : currentAgent;
-        
-    const fbs = currentLanguage === 'Tamil' ? fallbacksTa : fallbacksEn;
-    addMessage('bot', fbs[demoAgent] || 'டெமோ மோட். உண்மையான AI-ஐ பயன்படுத்த சர்வரைத் தொடங்கவும்.', demoAgent);
-    speakReply(fbs[demoAgent] || 'டெமோ மோட் செயலில் உள்ளது.');
+    const errorMsg = currentLanguage === 'Tamil' ? "மன்னிக்கவும், சர்வர் பிழை ஏற்பட்டது." : "Server error offline mode.";
+    addMsg('bot', errorMsg);
+    speakBotReply(errorMsg);
   }
 }
 
-function languageToSpeechLang(lang) {
-  const l = (lang || '').toLowerCase();
-  if (l === 'tamil') return 'ta-IN';
-  if (l === 'hindi') return 'hi-IN';
-  if (l === 'telugu') return 'te-IN';
-  if (l === 'kannada') return 'kn-IN';
-  return 'en-IN';
-}
-
-function cleanForSpeech(text) {
-  return (text || '')
-    .replace(/✅\s*SAFE:?/gi, 'Safe.')
-    .replace(/🚨\s*DANGER:?/gi, 'Danger.')
-    .replace(/<\/?br\s*\/?>/gi, ' ')
-    .replace(/\n+/g, '. ');
-}
-
-function speakReply(text) {
-  try {
-    if (!('speechSynthesis' in window)) return;
-    const u = new SpeechSynthesisUtterance(cleanForSpeech(text));
-    u.lang = languageToSpeechLang(currentLanguage);
-    u.rate = 1.0;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(u);
-  } catch (e) {}
-}
-
-function startVoice() {
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SpeechRecognition) {
-    const msg = currentLanguage === 'Tamil'
-      ? 'இந்த பிரவுசரில் வாய்ஸ் சப்போர்ட் இல்லை. Chrome பயன்படுத்தவும்.'
-      : 'Voice not supported. Please use Google Chrome.';
-    alert(msg);
-    return;
+function speakBotReply(text) {
+  // Stop any currently playing audio so it doesn't overlap
+  speechSynthesis.cancel();
+  
+  const utterance = new SpeechSynthesisUtterance(text);
+  
+  if (currentLanguage === 'Tamil') {
+    const voices = speechSynthesis.getVoices();
+    const taVoice = voices.find(v => v.lang.includes('ta') || v.lang.includes('ta-IN'));
+    if (taVoice) utterance.voice = taVoice;
+    utterance.lang = 'ta-IN';
+  } else {
+    const voices = speechSynthesis.getVoices();
+    const enVoice = voices.find(v => v.lang.includes('en-IN')) || voices.find(v => v.lang.includes('en'));
+    if (enVoice) {
+      utterance.voice = enVoice;
+      utterance.lang = enVoice.lang;
+    } else {
+      utterance.lang = 'en-US';
+    }
   }
-
-  const micBtn = document.getElementById('mic-btn');
-  const input = document.getElementById('msg-input');
-  let done = false;
-
-  function resetMicBtn() {
-    micBtn.style.background = '';
-    micBtn.style.borderColor = '';
-    micBtn.textContent = '🎤';
-    input.placeholder = currentLanguage === 'Tamil'
-      ? 'உங்கள் கேள்வியை டைப் செய்யவும் அல்லது வங்கி SMS-ஐ பேஸ்ட் செய்யவும்...'
-      : 'Type your question or paste a bank SMS here...';
-  }
-
-  // Visual: mic button turns red while listening
-  micBtn.style.background = 'rgba(239,68,68,0.25)';
-  micBtn.style.borderColor = '#ef4444';
-  micBtn.textContent = '🔴';
-  input.placeholder = currentLanguage === 'Tamil' ? 'தமிழில் பேசுங்கள்...' : 'Listening... speak now';
-  input.value = '';
-
-  const recog = new SpeechRecognition();
-  recog.lang = languageToSpeechLang(currentLanguage);
-  recog.interimResults = false;
-  recog.continuous = false;
-  recog.maxAlternatives = 1;
-
-  recog.onresult = (event) => {
-    done = true;
-    const transcript = (event.results[0][0].transcript || '').trim();
-    input.value = transcript;
-    input.style.height = 'auto';
-    resetMicBtn();
-    if (transcript) sendMessage();
-  };
-
-  recog.onerror = (event) => {
-    resetMicBtn();
-    hideTyping();
-    const errorMap = {
-      'not-allowed': currentLanguage === 'Tamil'
-        ? '⚠️ மைக்ரோஃபோன் அனுமதி இல்லை. உலாவி அமைப்புகளில் மைக்ரோஃபோன் அனுமதிக்கவும்.'
-        : '⚠️ Microphone permission denied. Please allow mic access in your browser settings.',
-      'no-speech': currentLanguage === 'Tamil'
-        ? '🎤 எந்த பேச்சும் கண்டறியப்படவில்லை. தயவுசெய்து மீண்டும் முயற்சிக்கவும்.'
-        : '🎤 No speech detected. Please try again.',
-      'network': currentLanguage === 'Tamil'
-        ? '🌐 நெட்வொர்க் பிழை. இணைப்பை சரிபார்க்கவும்.'
-        : '🌐 Network error. Please check your connection.',
-    };
-    const msg = errorMap[event.error] || (currentLanguage === 'Tamil'
-      ? `மன்னிக்கவும், பிழை ஏற்பட்டது: ${event.error}`
-      : `Error: ${event.error}. Please try again.`);
-    addMessage('bot', msg, currentAgent);
-    speakReply(msg);
-  };
-
-  recog.onend = () => { if (!done) resetMicBtn(); };
-
-  try {
-    recog.start();
-  } catch(e) {
-    resetMicBtn();
-    const msg = currentLanguage === 'Tamil'
-      ? 'மைக்ரோஃபோன் தொடங்க முடியவில்லை. மறுபடியும் முயற்சிக்கவும்.'
-      : 'Could not start microphone. Please try again.';
-    addMessage('bot', msg, currentAgent);
-  }
+  
+  speechSynthesis.speak(utterance);
 }
+
+// --- UI TOUR LOGIC ---
+const tourSteps = [
+  { sel: '.header', titleEn: 'Welcome to FinSathi!', textEn: 'Hi! I am your AI Guide. This is your personal financial companion application.', titleTa: 'ஃபின்சாத்திக்கு நல்வரவு!', textTa: 'வணக்கம்! நான் உங்கள் AI வழிகாட்டி. இது உங்கள் தனிப்பட்ட நிதி ஆப்.' },
+  { sel: '.lang-select', titleEn: 'Language Settings', textEn: 'You can touch here to change the language between English and Tamil anytime.', titleTa: 'மொழி அமைப்பு', textTa: 'தமிழ் மற்றும் ஆங்கிலம் இடையே மொழியை மாற்ற இங்கே அழுத்தவும்.' },
+  { sel: '#view-dashboard .card:nth-child(2)', titleEn: 'Today\'s Action', textEn: 'This shows your immediate EMI deadlines and bills you have clearly paid.', titleTa: 'இன்றைய நடவடிக்கைகள்', textTa: 'உங்களின் வரவிருக்கும் EMI மற்றும் செலுத்திய பில்களை இங்கு பார்க்கலாம்.' },
+  { sel: '.card.cashflow', titleEn: 'Cashflow Limit', textEn: 'This card tells you if your weekly spending is safe or if you are spending too much.', titleTa: 'பணப்புழக்கம்', textTa: 'உங்கள் வாராந்திர செலவுகள் பாதுகாப்பானதா அல்லது ஆபத்தானதா என்பதை இது காட்டும்.' },
+  { sel: '.card.riskguard', titleEn: 'Security Alert', textEn: 'Be careful! If anyone sends you a scam SMS or asks for your OTP, we will warn you here.', titleTa: 'பாதுகாப்பு எச்சரிக்கை', textTa: 'எச்சரிக்கை! மோசடி குறுஞ்செய்திகள் வந்தாலோ OTP கேட்டாலோ இங்கு சிவப்பு நிறத்தில் எச்சரிக்கை வரும்.' },
+  { sel: '.card.education', titleEn: 'Today\'s Lesson', textEn: 'Listen to a short daily advice block on how to manage your loans and save money.', titleTa: 'இன்றைய பாடம்', textTa: 'உங்கள் கடன்களை எப்படி நிர்வகிப்பது மற்றும் பணத்தை எப்படி சேமிப்பது என்ற தினசரி ஆலோசனையை நீங்கள் கேட்கலாம்.' },
+  { sel: '.card.product', titleEn: 'Bank Plans', textEn: 'We recommend small, extremely safe bank deposit schemes based strictly on your exact savings.', titleTa: 'மேம்பட்ட திட்டங்கள்', textTa: 'உங்கள் சேமிப்பிற்கு ஏற்ற மிகச் சிறிய பாதுகாப்பான பேங்க் முதலீடுகளை நாங்கள் பரிந்துரைக்கிறோம்.' },
+  { sel: '.audio-btn', titleEn: 'Listen Button', textEn: 'Click this speaker icon on any card to hear the text spoken aloud clearly.', titleTa: 'ஸ்பீக்கர் பொத்தான்', textTa: 'எழுத்துக்களை தெளிவாகக் கேட்க, கார்டுகளில் உள்ள இந்த ஸ்பீக்கர் ஐகானை அழுத்தவும்.' },
+  { sel: '.tabs', action: () => switchTab('chat'), titleEn: 'Let Us Move to Chat', textEn: 'Now, let us switch to the Assistant tab. I will show you how to talk to me.', titleTa: 'AI உதவியாளருக்கு மாறுவோம்', textTa: 'இப்போது AI உதவியாளர் பகுதிக்கு செல்லலாம். என்னிடம் எப்படி பேசுவது என்று காட்டுகிறேன்.' },
+  { sel: '.mic-btn', titleEn: 'Voice Microphone', textEn: 'Press this red Microphone button and speak in your language to ask me absolutely anything about your finances! That is the end of the tour.', titleTa: 'மைக்ரோஃபோன்', textTa: 'இந்த மைக் பொத்தானை அழுத்தி, உங்கள் வங்கி மற்றும் கேள்விகளை எனக்கு நேராக பேசலாம்! வழிகாட்டி முடிந்தது.' }
+];
+let currentTourStep = -1;
+let tourActive = false;
+let typewriterInterval = null;
+
+function startTour() {
+  tourActive = true;
+  document.getElementById('tour-overlay').style.display = 'block';
+  document.getElementById('tour-popup').style.display = 'block';
+  switchTab('dashboard'); // Always start tour cleanly on dashboard
+  currentTourStep = 0;
+  showTourStep();
+}
+
+function showTourStep() {
+  speechSynthesis.cancel();
+  if (typewriterInterval) clearInterval(typewriterInterval);
+  
+  document.querySelectorAll('.tour-highlight').forEach(el => el.classList.remove('tour-highlight'));
+  document.querySelectorAll('.tour-parent-highlight').forEach(el => el.classList.remove('tour-parent-highlight'));
+  
+  if (!tourActive) return;
+  if (currentTourStep >= tourSteps.length) { endTour(); return; }
+  
+  const step = tourSteps[currentTourStep];
+  if (step.action) step.action();
+  
+  setTimeout(() => {
+    if (!tourActive) return;
+    const el = document.querySelector(step.sel);
+    if (el) {
+      el.classList.add('tour-highlight');
+      if (el.closest('.header') && !el.classList.contains('header')) {
+        document.querySelector('.header').classList.add('tour-parent-highlight');
+      }
+      document.getElementById('tour-title').innerHTML = `🤖 ${currentLanguage === 'Tamil' ? step.titleTa : step.titleEn}`;
+      
+      const txt = currentLanguage === 'Tamil' ? step.textTa : step.textEn;
+      const textEl = document.getElementById('tour-text');
+      textEl.innerText = ''; // Clear text for typewriter effect
+      
+      // Typewriter Effect (Flying Letters)
+      let i = 0;
+      typewriterInterval = setInterval(() => {
+        if (i < txt.length) {
+          textEl.innerHTML += txt.charAt(i);
+          i++;
+        } else {
+          clearInterval(typewriterInterval);
+        }
+      }, 65); // Speed of letters appearing
+      
+      // Voice-Over logic
+      const utterance = new SpeechSynthesisUtterance(txt);
+      if (currentLanguage === 'Tamil') {
+        const voices = speechSynthesis.getVoices();
+        const taVoice = voices.find(v => v.lang.includes('ta') || v.lang.includes('ta-IN'));
+        if (taVoice) utterance.voice = taVoice;
+        utterance.lang = 'ta-IN';
+        utterance.rate = 0.9; // Slightly slower for readability
+      } else {
+        const voices = speechSynthesis.getVoices();
+        const enVoice = voices.find(v => v.lang.includes('en-IN')) || voices.find(v => v.lang.includes('en'));
+        if (enVoice) {
+          utterance.voice = enVoice;
+          utterance.lang = enVoice.lang;
+        } else {
+          utterance.lang = 'en-US';
+        }
+        utterance.rate = 1.0;
+      }
+      
+      utterance.onend = () => { if (tourActive) setTimeout(nextTourStep, 3000); };
+      utterance.onerror = () => { if (tourActive) setTimeout(nextTourStep, 4500); }; 
+      
+      speechSynthesis.speak(utterance);
+      
+    } else {
+      nextTourStep();
+    }
+  }, 300);
+}
+
+function nextTourStep() {
+  if (!tourActive) return;
+  currentTourStep++;
+  showTourStep();
+}
+
+function endTour() {
+  tourActive = false;
+  speechSynthesis.cancel();
+  document.getElementById('tour-overlay').style.display = 'none';
+  document.getElementById('tour-popup').style.display = 'none';
+  document.querySelectorAll('.tour-highlight').forEach(el => el.classList.remove('tour-highlight'));
+  document.querySelectorAll('.tour-parent-highlight').forEach(el => el.classList.remove('tour-parent-highlight'));
+  localStorage.setItem('tour_seen', 'true');
+}
+
+// Init
+window.addEventListener('DOMContentLoaded', () => {
+  switchLanguage(document.getElementById('lang-select').value);
+  loadDashboard();
+  
+  // Auto-start tour if never seen
+  if (!localStorage.getItem('tour_seen')) {
+    setTimeout(startTour, 1500);
+  }
+});
 </script>
 </body>
 </html>

@@ -28,7 +28,7 @@ def _extract_amount_after_keywords(text: str, keywords: List[str], window: int =
 class BudgetAgent(RuleBaseAgent):
     key = "budget"
 
-    def run(self, message: str, language: str, user_id: str) -> AgentOutput:
+    def run(self, message: str, language: str, user_id: str, profile: dict | None = None) -> AgentOutput:
         text = (message or "").lower()
 
         income = _extract_amount_after_keywords(text, ["income", "salary", "earnings", "earn"], window=30)

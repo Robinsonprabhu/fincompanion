@@ -5,7 +5,8 @@ import os
 from companion_backend.agent_system import dispatch_chat
 from companion_backend.agents.registry import get_agent
 from companion_backend.db import compute_dashboard, fetch_recent_history, init_db
-from companion_backend.schemas import ChatRequest, SMSRequest
+from companion_backend.profile_db import fetch_profile, init_profile_db, upsert_profile
+from companion_backend.schemas import ChatRequest, ProfileRequest, SMSRequest
 
 
 # ─── App Setup ───────────────────────────────────────────────────────────────
@@ -34,6 +35,7 @@ FAKE_SMS = [
 @app.on_event("startup")
 def _startup() -> None:
     init_db()
+    init_profile_db()
 
 
 @app.get("/")
@@ -50,6 +52,23 @@ def root():
 def chat(req: ChatRequest):
     result = dispatch_chat(req)
     return {"reply": result.reply, "agent": result.agent, "language": req.language}
+
+
+@app.post("/profile")
+def save_profile(req: ProfileRequest):
+    upsert_profile(
+        user_id=req.user_id,
+        name=req.name,
+        bank_name=req.bank_name,
+        account_type=req.account_type,
+        preferred_agent=req.preferred_agent,
+    )
+    return {"status": "ok", "profile": fetch_profile(req.user_id)}
+
+
+@app.get("/profile/{user_id}")
+def get_profile(user_id: str):
+    return {"profile": fetch_profile(user_id)}
 
 
 @app.get("/sms/feed")

@@ -6,7 +6,7 @@ from companion_backend.agents.base import AgentOutput, RuleBaseAgent
 class MerchantAgent(RuleBaseAgent):
     key = "merchant"
 
-    def run(self, message: str, language: str, user_id: str) -> AgentOutput:
+    def run(self, message: str, language: str, user_id: str, profile: dict | None = None) -> AgentOutput:
         text = (message or "").lower()
 
         red_flags: List[str] = [

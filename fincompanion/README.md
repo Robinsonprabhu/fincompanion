@@ -3,9 +3,7 @@
 
 ---
 
-## STEP 1 (Optional) — Enable Language Translation (Groq, 5 minutes)
-Your app works with rule-based agents even without Groq.
-If you want Tamil/Hindi/Telugu/Kannada replies translated from the rule output, set a `GROQ_API_KEY`.
+## STEP 1 — Get Your FREE Groq API Key (5 minutes)
 1. Go to: https://groq.com
 2. Click "Sign Up Free"
 3. Go to "API Keys" tab
@@ -23,8 +21,18 @@ pip install fastapi uvicorn groq pydantic
 
 ---
 
-## STEP 3 (Optional) — Add Your API Key for Translation
-Set environment variable (better). If you skip this step, the backend will reply in English (rule-based).
+## STEP 3 — Add Your API Key
+
+Open `backend/main.py` and replace:
+```
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "YOUR_FREE_GROQ_KEY_HERE")
+```
+With:
+```
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "gsk_your_actual_key_here")
+```
+
+OR set environment variable (better):
 ```bash
 # Mac/Linux:
 export GROQ_API_KEY=gsk_your_key_here
@@ -36,8 +44,9 @@ set GROQ_API_KEY=gsk_your_key_here
 ---
 
 ## STEP 4 — Run the Backend
-Run from the project root:
+
 ```bash
+cd backend
 uvicorn main:app --reload
 ```
 You will see: "Uvicorn running on http://127.0.0.1:8000"
@@ -55,7 +64,7 @@ Just double-click: `frontend/index.html`
 
 | Component    | Tool            | Cost  |
 |-------------|-----------------|-------|
-| AI / LLM    | Groq (optional translation) | FREE |
+| AI / LLM    | Groq + LLaMA 3.1| FREE  |
 | Backend     | FastAPI Python  | FREE  |
 | Database    | SQLite          | FREE  |
 | Frontend    | HTML + CSS + JS | FREE  |
@@ -69,7 +78,7 @@ Just double-click: `frontend/index.html`
 1. **Cash Flow Agent** — Reads SMS, tracks income & expenses
 2. **Risk Guard Agent** — Detects scams, fraud, suspicious links
 3. **Bank Match Agent** — Recommends right savings products
-4. **Education Agent** — Teaches finance (translation optional)
+4. **Education Agent** — Teaches finance in local language
 5. **Budget Planner** — Plans weekly/monthly budget
 6. **Merchant Checker** — Checks transaction patterns
 

@@ -1,56 +1,51 @@
-import re
-
 from companion_backend.agents.base import AgentOutput, RuleBaseAgent
-
+import random
 
 class EducationAgent(RuleBaseAgent):
     key = "education"
 
-    def run(self, message: str, language: str, user_id: str) -> AgentOutput:
-        text = (message or "").lower()
+    def run_dashboard(self, affordability_status: str, has_risk: bool) -> AgentOutput:
+        lessons = {
+            "risk": [
+                {
+                    "title": "Spotting Scams",
+                    "content": "A bank will never send you a link via SMS asking for your OTP or PIN. Scammers use fake links to steal your money. If you receive one, delete it instantly.",
+                    "title_ta": "மோசடிகளை கண்டறிதல்",
+                    "content_ta": "உங்கள் OTP அல்லது PIN ஐக் கேட்கும் லிங்க்கை வங்கி ஒருபோதும் SMS மூலம் அனுப்பாது. மோசடிக்காரர்கள் உங்கள் பணத்தை திருட போலி லிங்க்களை பயன்படுத்துகின்றனர். உங்களுக்கு வந்தால், உடனடியாக அதை அழிக்கவும்."
+                }
+            ],
+            "poor_cashflow": [
+                {
+                    "title": "Beware of High EMIs & Deadlines",
+                    "content": "EMI makes buying things easy, but it locks up your future income. Always check total interest. Missing an EMI deadline leads to heavy penalties and ruins your credit score. Pay 2 days before the deadline!",
+                    "title_ta": "EMI மற்றும் காலக்கெடு பற்றிய எச்சரிக்கை",
+                    "content_ta": "EMI மூலம் பொருட்களை வாங்குவது எளிது, ஆனால் அது உங்கள் எதிர்கால வருமானத்தை முடக்குகிறது. எப்போதும் மொத்த வட்டிய சரிபார்க்கவும். உங்களின் EMI காலக்கெடுவை தவறவிட்டால் அதிக அபராதம் விதிக்கப்படும். காலக்கெடுவிற்கு 2 நாட்களுக்கு முன்பே செலுத்துங்கள்!"
+                }
+            ],
+            "good_cashflow": [
+                {
+                    "title": "What is an RD?",
+                    "content": "Since you have steady savings, consider an RD (Recurring Deposit) in a Post Office. It locks away your extra money safely and gives you interest on top.",
+                    "title_ta": "RD என்றால் என்ன?",
+                    "content_ta": "உங்களிடம் நிலையான சேமிப்பு இருப்பதால், போஸ்ட் ஆபிஸில் RD (தொடர் வைப்பு நிதி) பற்றி சிந்தியுங்கள். இது உங்கள் கூடுதல் பணத்தை பாதுகாக்கிறது மற்றும் வட்டியும் வழங்குகிறது."
+                }
+            ]
+        }
 
-        if "emi" in text:
-            reply = (
-                "EMI means you pay a loan in fixed monthly parts. "
-                "The bank decides your EMI amount and number of months based on the loan and interest. "
-                "Tip: Always check the total interest before you take EMI."
-            )
-        elif "recurring deposit" in text or re.search(r"\brd\b", text) or "rd" in text:
-            reply = (
-                "RD means you save a fixed amount every month. "
-                "You earn interest on the saved amount and you get maturity money at the end. "
-                "Tip: Start with a monthly amount you can pay regularly."
-            )
-        elif "fixed deposit" in text or re.search(r"\bfd\b", text) or "fd" in text:
-            reply = (
-                "FD means you keep money locked for a fixed time to earn interest. "
-                "The interest rate is decided upfront and your money comes back at maturity. "
-                "Tip: Choose a tenure that matches when you need the money."
-            )
-        elif "insurance" in text or "bima" in text or "cover" in text:
-            reply = (
-                "Insurance protects your family from big financial losses. "
-                "You pay a small premium and if the risk is covered, money is given to you or your family. "
-                "Tip: Read what is covered and what is not before buying insurance."
-            )
-        elif "kyc" in text or "expiry" in text:
-            reply = (
-                "KYC means your identity details are verified and kept updated at the bank. "
-                "If KYC expires, some bank services may stop or become limited. "
-                "Tip: Submit documents only through official bank channels."
-            )
-        elif "loan" in text or "interest" in text:
-            reply = (
-                "Interest is the extra amount you pay for borrowing money. "
-                "Higher interest means you pay more over time even with the same loan amount. "
-                "Tip: Compare interest rates before you take a loan."
-            )
+        # Select a lesson
+        if has_risk:
+            lesson = random.choice(lessons["risk"])
+        elif affordability_status == "Needs Improvement":
+            lesson = random.choice(lessons["poor_cashflow"])
         else:
-            reply = (
-                "Financial literacy means understanding how money comes in and goes out. "
-                "Simple planning helps you avoid debt and save safely. "
-                "Tip: Start a small weekly savings habit today."
-            )
+            lesson = random.choice(lessons["good_cashflow"])
 
-        return AgentOutput(reply_en=reply, updates={})
+        data = {
+            "title": lesson["title"],
+            "content": lesson["content"],
+            "title_ta": lesson["title_ta"],
+            "content_ta": lesson["content_ta"]
+        }
 
+        reply = f"Today's Lesson: {lesson['title']} — {lesson['content']}"
+        return AgentOutput(reply_en=reply, data=data)

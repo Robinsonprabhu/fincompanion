@@ -6,6 +6,7 @@ from typing import Any
 class AgentOutput:
     reply_en: str
     updates: dict[str, Any] = field(default_factory=dict)
+    data: dict[str, Any] = field(default_factory=dict)
 
 
 class RuleBaseAgent:
@@ -16,6 +17,6 @@ class RuleBaseAgent:
 
     key: str = "base"
 
-    def run(self, message: str, language: str, user_id: str) -> AgentOutput:  # pragma: no cover
+    def run(self, message: str, language: str, user_id: str, profile: dict | None = None) -> AgentOutput:  # pragma: no cover
         raise NotImplementedError
 

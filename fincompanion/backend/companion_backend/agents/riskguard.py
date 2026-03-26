@@ -1,70 +1,47 @@
 import re
-from typing import List
-
+from typing import List, Dict, Any
 from companion_backend.agents.base import AgentOutput, RuleBaseAgent
-
-
-def _contains_any(text: str, markers: List[str]) -> bool:
-    t = text.lower()
-    return any(m in t for m in markers)
-
 
 class RiskGuardAgent(RuleBaseAgent):
     key = "riskguard"
 
-    DANGER_PREFIX = "🚨 DANGER:"
-    SAFE_PREFIX = "✅ SAFE:"
-
-    def run(self, message: str, language: str, user_id: str) -> AgentOutput:
-        text = message or ""
-        lower = text.lower()
-
+    def run_dashboard(self, recent_texts: List[str]) -> AgentOutput:
         scam_markers = [
-            "bit.ly",
-            "tinyurl",
-            "t.co",
-            "claim",
-            "prize",
-            "winner",
-            "free gift",
-            "act now",
-            "urgent",
-            "kyc",
-            "otp",
-            "one time password",
-            "share otp",
-            "account block",
-            "avoid account block",
-            "password",
-            "atm pin",
-            "pin",
-            "click here",
-            "verify your account",
-            "install app",
-            "update your account",
+            "bit.ly", "tinyurl", "t.co", "claim", "prize", "winner",
+            "free gift", "act now", "urgent", "kyc", "otp", "share otp",
+            "account block", "password", "atm pin", "click here", "install app"
         ]
 
-        has_link = any(x in lower for x in ["http://", "https://", "bit.ly", "tinyurl"])
-        has_scam_words = _contains_any(lower, scam_markers)
-        asks_for_otp = "otp" in lower and any(x in lower for x in ["share", "send", "give", "write", "enter"])
-        asks_for_pin = any(x in lower for x in ["pin", "atm pin", "password", "cvv"])
+        warnings = []
+        for text in recent_texts:
+            lower = text.lower()
+            has_link = any(x in lower for x in ["http://", "https://", "bit.ly", "tinyurl", ".com/", ".in/"])
+            has_scam_words = any(m in lower for m in scam_markers)
+            asks_for_otp_pin = any(x in lower for x in ["otp", "pin", "password", "cvv"])
 
-        is_danger = bool(has_link or has_scam_words or asks_for_otp or asks_for_pin)
+            is_danger = bool(has_link or has_scam_words or asks_for_otp_pin)
+            if is_danger:
+                warnings.append({
+                    "text": text,
+                    "reason": "Contains suspicious links or asks for sensitive info (OTP/PIN).",
+                    "reason_ta": "இதில் சந்தேகத்திற்கிடமான லிங்க் உள்ளது அல்லது ரகசிய தகவல் (OTP/PIN) கேட்கப்படுகிறது."
+                })
 
-        bank_update = any(k in lower for k in ["credited", "debit", "debited", "bal", "avail bal", "upi ref"])
-        if not is_danger and not bank_update:
-            # Unclear messages are safer to treat as suspicious.
-            is_danger = True
-
-        if is_danger:
-            # Two sentences reason (simple and direct).
-            reason = "This message asks you to click a link or share OTP/PIN, which scammers use to steal money."
-            next_step = "Do not click or reply; delete it and verify using your bank app or official customer care."
-            reply = f"{self.DANGER_PREFIX}\n{reason}\n{next_step}"
+        if warnings:
+            status = "DANGER"
+            text_en = f"Warning! We detected {len(warnings)} suspicious message(s)! Do NOT click any links, and do NOT share your OTP. Check with your bank directly."
+            text_ta = f"எச்சரிக்கை! {len(warnings)} சந்தேகத்திற்கிடமான செய்திகள் கண்டறியப்பட்டுள்ளன! எந்த லிங்க்கையும் கிளிக் செய்ய வேண்டாம், மற்றும் உங்கள் ஒடிபிய ஷேர் செய்ய வேண்டாம். நேரடியாக வங்கியை அணுகவும்."
         else:
-            reason = "This looks like a normal bank SMS with credited/debited details."
-            next_step = "Keep it for your record. If something feels wrong, confirm in your bank app."
-            reply = f"{self.SAFE_PREFIX}\n{reason}\n{next_step}"
+            status = "SAFE"
+            text_en = "Your account is safe. No suspicious messages detected."
+            text_ta = "உங்கள் கணக்கு பாதுகாப்பாக உள்ளது. சந்தேகத்திற்கிடமான எந்த செய்திகளும் கண்டறியப்படவில்லை."
 
-        return AgentOutput(reply_en=reply, updates={})
+        data = {
+            "status": status,
+            "alert_count": len(warnings),
+            "warnings": warnings,
+            "text_en": text_en,
+            "text_ta": text_ta
+        }
 
+        return AgentOutput(reply_en=text_en, data=data)
